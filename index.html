@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trip Expenses</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#b9a4ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trip Expenses">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f1fb;--card:#fff;--ink:#3a3454;--mute:#7b7596;--line:#e5def3;--acc:#b9a4ee;--accink:#2e2650;--pos:#2e8b63;--neg:#d0583f;--chip:#ece6f9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#262038;--card:#322b4a;--ink:#f0ecfa;--mute:#b3accb;--line:#463e66;--acc:#c9b8f0;--accink:#2e2650;--pos:#7ddba8;--neg:#ff9d86;--chip:#3f3760}}
+:root[data-theme="dark"]{--bg:#262038;--card:#322b4a;--ink:#f0ecfa;--mute:#b3accb;--line:#463e66;--acc:#c9b8f0;--accink:#2e2650;--pos:#7ddba8;--neg:#ff9d86;--chip:#3f3760}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:26px;margin:4px 0 14px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.totals div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.totals small{display:block;color:var(--mute);font-size:13px}
+.totals b{font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:var(--chip);border-radius:99px;padding:5px 6px 5px 12px;display:flex;align-items:center;gap:4px}
+.chip button{background:none;border:0;color:var(--mute);font-size:18px;line-height:1;padding:0 6px;cursor:pointer}
+.row{display:flex;gap:8px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-bottom:8px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{font:inherit;font-weight:700;background:var(--acc);color:var(--accink);border:0;border-radius:10px;padding:11px 16px;cursor:pointer}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;font:inherit;font-weight:700;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;overflow-wrap:anywhere}
+.item .t small{color:var(--mute)}
+.amt{font-weight:700;white-space:nowrap}
+.in{color:var(--pos)}.out{color:var(--neg)}
+.x{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer;padding:4px 8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:500;border-top:0}
+.pos{color:var(--pos);font-weight:700}.neg{color:var(--neg);font-weight:700}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.empty{color:var(--mute);margin:4px 0}
+main.rep>*:not(#report){display:none}
+#report td.l,#report th.l{text-align:left;white-space:normal}
+#report h3{font-size:15px;margin:18px 0 6px}
+@media print{body{background:#fff;color:#000}.noprint{display:none!important}main.rep>*:not(#report){display:none}.card{border:0;padding:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Trip Expenses</h1>
+
+<section class="card">
+  <h2>Trip details</h2>
+  <input id="tname" placeholder="Trip name (e.g. Goa 2026)" autocomplete="off">
+  <div class="row">
+    <div style="flex:1;min-width:0"><small style="color:var(--mute)">From</small><input id="tfrom" type="date"></div>
+    <div style="flex:1;min-width:0"><small style="color:var(--mute)">To</small><input id="tto" type="date"></div>
+  </div>
+</section>
+
+<div class="totals">
+  <div><small>Money in</small><b id="tIn">₹0</b></div>
+  <div><small>Spent</small><b id="tOut">₹0</b></div>
+  <div><small>Left in pool</small><b id="tLeft">₹0</b></div>
+</div>
+
+<section class="card">
+  <h2>Who’s on the trip</h2>
+  <div class="chips" id="people"></div>
+  <div class="row"><input id="pname" placeholder="Add a name" autocomplete="off"><button class="btn" id="addP" style="height:46px">Add</button></div>
+</section>
+
+<section class="card">
+  <div class="tabs">
+    <button id="tabExp" class="on">Expense</button>
+    <button id="tabIn">Money given</button>
+  </div>
+  <input id="amt" type="number" inputmode="decimal" min="0" placeholder="Amount (₹)">
+  <input id="what" placeholder="What was it for? (petrol, food, stay…)" autocomplete="off">
+  <select id="who"></select>
+  <button class="btn" id="add" style="width:100%">Add expense</button>
+  <button class="btn ghost" id="cancelEdit" style="width:100%;margin-top:8px" hidden>Cancel edit</button>
+  <p class="note" id="hint"></p>
+</section>
+
+<section class="card">
+  <h2>History</h2>
+  <div id="hist"></div>
+</section>
+
+<section class="card">
+  <h2>Who owes what</h2>
+  <div class="scroll"><table id="sum"></table></div>
+  <p class="note">Every expense is split equally between everyone. Positive = gets back, negative = needs to pay.</p>
+  <div class="row" style="margin-top:12px;flex-wrap:wrap">
+    <button class="btn" id="view">Summary page / PDF</button>
+    <button class="btn ghost" id="reset">Start over</button>
+  </div>
+  <p class="note" id="msg"></p>
+</section>
+<section class="card" id="report" hidden></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+(function(){
+var KEY="trip-expenses-v1";
+var S={people:[],inn:[],exp:[],trip:{name:"",from:"",to:""}};
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.people)S=p;}}catch(e){}
+if(!S.trip)S.trip={name:"",from:"",to:""};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+var fmt=function(n){return "₹"+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2})};
+var mode="exp",editId=null;
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+var sum=function(a){return a.reduce(function(t,x){return t+x.amt},0)};
+
+function stats(){
+  var n=S.people.length,tIn=sum(S.inn),tOut=sum(S.exp);
+  var poolPaid=sum(S.exp.filter(function(e){return e.by==="pool"}));
+  var rows=S.people.map(function(name){
+    var gave=sum(S.inn.filter(function(x){return x.by===name}));
+    var paid=sum(S.exp.filter(function(x){return x.by===name}));
+    var share=n?tOut/n:0;
+    return {name:name,gave:gave,paid:paid,share:share,net:gave+paid-share};
+  });
+  return {n:n,tIn:tIn,tOut:tOut,left:tIn-poolPaid,rows:rows};
+}
+
+function renderSelect(){
+  var opts="";
+  if(mode==="exp")opts+='<option value="pool">Paid from the common pool</option>';
+  S.people.forEach(function(p){opts+='<option value="'+esc(p)+'">'+(mode==="exp"?"Paid by ":"Given by ")+esc(p)+"</option>"});
+  var cur=$("who").value;$("who").innerHTML=opts;
+  if(cur&&$("who").querySelector('[value="'+cur.replace(/"/g,'\\"')+'"]'))$("who").value=cur;
+}
+
+function render(){
+  var st=stats();
+  $("tIn").textContent=fmt(st.tIn);$("tOut").textContent=fmt(st.tOut);$("tLeft").textContent=fmt(st.left);
+  $("people").innerHTML=S.people.length?S.people.map(function(p,i){return '<span class="chip">'+esc(p)+'<button data-p="'+i+'" aria-label="Remove '+esc(p)+'">×</button></span>'}).join(""):'<p class="empty">Add everyone going on the trip first.</p>';
+  renderSelect();
+  $("tabExp").className=mode==="exp"?"on":"";$("tabIn").className=mode==="in"?"on":"";
+  $("add").textContent=editId?"Save changes":(mode==="exp"?"Add expense":"Add money");$("cancelEdit").hidden=!editId;
+  $("hint").textContent=mode==="exp"?"Pick the pool if the group’s common money was used, or the person who paid from their pocket.":"Record how much each person put into the common pool.";
+  var all=S.inn.map(function(x){return {k:"in",x:x}}).concat(S.exp.map(function(x){return {k:"exp",x:x}}));
+  all.sort(function(a,b){return b.x.ts-a.x.ts});
+  $("hist").innerHTML=all.length?all.map(function(r){
+    var x=r.x,d=new Date(x.ts).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+    var by=x.by==="pool"?"Common pool":x.by;
+    return '<div class="item"><div class="t"><b>'+esc(x.what||(r.k==="in"?"Money given":"Expense"))+'</b><small>'+(r.k==="in"?"Given by ":"Paid by ")+esc(by)+" · "+d+'</small></div><span class="amt '+(r.k==="in"?"in":"out")+'">'+(r.k==="in"?"+":"−")+fmt(x.amt)+'</span><button class="x" data-k="'+r.k+'" data-ed="'+x.id+'" aria-label="Edit">✎</button><button class="x" data-k="'+r.k+'" data-id="'+x.id+'" aria-label="Delete">×</button></div>';
+  }).join(""):'<p class="empty">Nothing yet. Add the first expense or contribution above.</p>';
+  if(!st.n){$("sum").innerHTML='<tr><td class="empty">Add people to see the split.</td></tr>';}
+  else{
+    $("sum").innerHTML='<tr><th>Name</th><th>Gave</th><th>Paid</th><th>Share</th><th>Net</th></tr>'+st.rows.map(function(r){
+      return "<tr><td>"+esc(r.name)+"</td><td>"+fmt(r.gave)+"</td><td>"+fmt(r.paid)+"</td><td>"+fmt(r.share)+'</td><td class="'+(r.net>=0?"pos":"neg")+'">'+(r.net>=0?"+":"−")+fmt(Math.abs(r.net))+"</td></tr>";
+    }).join("");
+  }
+}
+
+function addPerson(){
+  var v=$("pname").value.trim();
+  if(!v)return;
+  if(S.people.some(function(p){return p.toLowerCase()===v.toLowerCase()})){$("msg").textContent=v+" is already added.";return;}
+  S.people.push(v);$("pname").value="";$("msg").textContent="";save();render();
+}
+$("addP").onclick=addPerson;
+$("pname").onkeydown=function(e){if(e.key==="Enter")addPerson()};
+$("people").onclick=function(e){
+  var i=e.target.getAttribute("data-p");if(i===null)return;
+  var name=S.people[+i];
+  if(S.inn.concat(S.exp).some(function(x){return x.by===name})){$("msg").textContent="Delete "+name+"’s entries first, then remove the name.";return;}
+  S.people.splice(+i,1);$("msg").textContent="";save();render();
+};
+$("tabExp").onclick=function(){mode="exp";editId=null;render()};
+$("tabIn").onclick=function(){mode="in";editId=null;render()};
+$("add").onclick=function(){
+  var a=parseFloat($("amt").value),who=$("who").value;
+  if(!S.people.length){$("msg").textContent="Add at least one person first.";return;}
+  if(!(a>0)){$("msg").textContent="Enter an amount greater than zero.";return;}
+  if(!who){$("msg").textContent="Choose who paid.";return;}
+  var arr=mode==="exp"?S.exp:S.inn,ex=editId?arr.filter(function(x){return x.id===editId})[0]:null,w=$("what").value.trim();
+  if(ex){ex.amt=a;ex.what=w;ex.by=who;}else{arr.push({id:uid(),amt:a,what:w,by:who,ts:Date.now()});}
+  editId=null;
+  
+  $("amt").value="";$("what").value="";$("msg").textContent="";save();render();
+};
+$("hist").onclick=function(e){
+  var id=e.target.getAttribute("data-id");if(!id)return;
+  var k=e.target.getAttribute("data-k");
+  S[k==="in"?"inn":"exp"]=S[k==="in"?"inn":"exp"].filter(function(x){return x.id!==id});
+  save();render();
+};
+var armed=false,timer;
+$("reset").onclick=function(){
+  if(!armed){armed=true;$("reset").textContent="Tap again to erase all";clearTimeout(timer);timer=setTimeout(function(){armed=false;$("reset").textContent="Start over"},4000);return;}
+  S={people:[],inn:[],exp:[],trip:{name:"",from:"",to:""}};editId=null;armed=false;loadTrip();$("reset").textContent="Start over";save();render();
+};
+var unusedTextCopy=function(){
+  var st=stats(),t="Trip summary\nMoney in: "+fmt(st.tIn)+"\nSpent: "+fmt(st.tOut)+"\nLeft in pool: "+fmt(st.left)+"\n\n";
+  st.rows.forEach(function(r){t+=r.name+": gave "+fmt(r.gave)+", paid "+fmt(r.paid)+", share "+fmt(r.share)+", "+(r.net>=0?"gets back ":"owes ")+fmt(Math.abs(r.net))+"\n"});
+  t+="\nExpenses:\n";
+  S.exp.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(x){t+="- "+(x.what||"Expense")+": "+fmt(x.amt)+" ("+(x.by==="pool"?"pool":x.by)+")\n"});
+  function done(){$("msg").textContent="Summary copied. Paste it in your group chat."}
+  function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){$("msg").textContent="Couldn’t copy here. Take a screenshot instead."}document.body.removeChild(ta)}
+  try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}
+};
+function loadTrip(){$("tname").value=S.trip.name||"";$("tfrom").value=S.trip.from||"";$("tto").value=S.trip.to||"";}
+loadTrip();
+["tname","tfrom","tto"].forEach(function(id){$(id).addEventListener("input",function(){S.trip={name:$("tname").value.trim(),from:$("tfrom").value,to:$("tto").value};save();});});
+var fd=function(s){return s?new Date(s+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):""};
+var tripLine=function(){var a=fd(S.trip.from),b=fd(S.trip.to);return a&&b?a+" – "+b:(a||b)};
+function startEdit(k,id){
+  var rec=(k==="in"?S.inn:S.exp).filter(function(x){return x.id===id})[0];if(!rec)return;
+  mode=k==="in"?"in":"exp";editId=id;render();
+  $("amt").value=rec.amt;$("what").value=rec.what||"";$("who").value=rec.by;
+  $("amt").scrollIntoView({behavior:"smooth",block:"center"});$("amt").focus();
+}
+$("hist").addEventListener("click",function(e){var id=e.target.getAttribute("data-ed");if(id)startEdit(e.target.getAttribute("data-k"),id);});
+$("cancelEdit").onclick=function(){editId=null;$("amt").value="";$("what").value="";render();};
+var main=document.querySelector("main"),rep=$("report");
+var dtxt=function(ts){return new Date(ts).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})};
+var byName=function(b){return b==="pool"?"Common pool":b};
+var netTxt=function(n){return (n>=0?"+":"−")+fmt(Math.abs(n))};
+
+function openReport(){
+  var st=stats(),h="";
+  var ex=S.exp.slice().sort(function(a,b){return a.ts-b.ts}),mi=S.inn.slice().sort(function(a,b){return a.ts-b.ts});
+  h+="<h2>"+esc(S.trip.name||"Trip summary")+"</h2>"+(tripLine()?"<p><b>"+esc(tripLine())+"</b></p>":"")+"<p class=\"note\">"+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})+"</p>";
+  h+="<p><b>Money in:</b> "+fmt(st.tIn)+"<br><b>Spent:</b> "+fmt(st.tOut)+"<br><b>Left in pool:</b> "+fmt(st.left)+"</p>";
+  h+="<h3>Per person</h3><div class=\"scroll\"><table><tr><th>Name</th><th>Gave</th><th>Paid</th><th>Share</th><th>Net</th></tr>";
+  st.rows.forEach(function(r){h+="<tr><td>"+esc(r.name)+"</td><td>"+fmt(r.gave)+"</td><td>"+fmt(r.paid)+"</td><td>"+fmt(r.share)+"</td><td class=\""+(r.net>=0?"pos":"neg")+"\">"+netTxt(r.net)+"</td></tr>"});
+  h+="</table></div><h3>Expenses</h3><div class=\"scroll\"><table><tr><th class=\"l\">When</th><th class=\"l\">For</th><th class=\"l\">Paid by</th><th>Amount</th></tr>";
+  ex.forEach(function(x){h+="<tr><td class=\"l\">"+dtxt(x.ts)+"</td><td class=\"l\">"+esc(x.what||"Expense")+"</td><td class=\"l\">"+esc(byName(x.by))+"</td><td>"+fmt(x.amt)+"</td></tr>"});
+  if(!ex.length)h+="<tr><td class=\"l\" colspan=\"4\">No expenses yet.</td></tr>";
+  h+="</table></div><h3>Money given</h3><div class=\"scroll\"><table><tr><th class=\"l\">When</th><th class=\"l\">Given by</th><th class=\"l\">Note</th><th>Amount</th></tr>";
+  mi.forEach(function(x){h+="<tr><td class=\"l\">"+dtxt(x.ts)+"</td><td class=\"l\">"+esc(x.by)+"</td><td class=\"l\">"+esc(x.what||"")+"</td><td>"+fmt(x.amt)+"</td></tr>"});
+  if(!mi.length)h+="<tr><td class=\"l\" colspan=\"4\">Nothing yet.</td></tr>";
+  h+="</table></div><div class=\"row noprint\" style=\"margin-top:16px;flex-wrap:wrap\"><button class=\"btn\" id=\"pdf\">Download PDF</button><button class=\"btn ghost\" id=\"back\">Back</button></div>";
+  h+="<p class=\"note noprint\" id=\"rmsg\">You can also use your browser’s Print → Save as PDF.</p>";
+  rep.innerHTML=h;rep.hidden=false;main.className="rep";window.scrollTo(0,0);
+  $("pdf").onclick=makePdf;
+  $("back").onclick=function(){rep.hidden=true;main.className="";};
+}
+$("view").onclick=openReport;
+
+async function makePdf(){
+  var msg=$("rmsg"),J=window.jspdf&&window.jspdf.jsPDF;
+  if(!J){msg.textContent="The PDF tool didn’t load. Try again, or use your browser’s Print → Save as PDF.";return;}
+  var dl=null;
+  try{dl=window.claude?await window.claude.use("downloads"):null}catch(e){}
+  var d=new J(),y=18,st=stats();
+  var R=function(n){return "Rs. "+Number(n).toLocaleString("en-IN",{maximumFractionDigits:2})};
+  var chk=function(){if(y>278){d.addPage();y=18}};
+  var tbl=function(title,cols,rows){
+    chk();d.setFont("helvetica","bold");d.setFontSize(13);d.text(title,14,y);y+=7;
+    d.setFontSize(10);
+    cols.forEach(function(c){d.text(c.t,c.x,y,{align:c.r?"right":"left"})});
+    y+=2;d.line(14,y,196,y);y+=6;d.setFont("helvetica","normal");
+    if(!rows.length){d.text("None",14,y);y+=12;return}
+    rows.forEach(function(r){chk();r.forEach(function(s,i){var c=cols[i];d.text(String(s).slice(0,c.m||40),c.x,y,{align:c.r?"right":"left"})});y+=6});
+    y+=6;
+  };
+  d.setFont("helvetica","bold");d.setFontSize(18);d.text(S.trip.name||"Trip Expense Summary",14,y);y+=7;
+  d.setFont("helvetica","normal");d.setFontSize(10);
+  var tl=tripLine().replace("–","to");d.text((tl?tl+"     ":"")+"As of "+new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"}),14,y);y+=9;
+  d.setFontSize(11);
+  d.text("Money in: "+R(st.tIn)+"     Spent: "+R(st.tOut)+"     Left in pool: "+R(st.left),14,y);y+=12;
+  tbl("Per person",[{t:"Name",x:14,m:22},{t:"Gave",x:92,r:1},{t:"Paid",x:122,r:1},{t:"Share",x:152,r:1},{t:"Net",x:196,r:1}],
+    st.rows.map(function(r){return [r.name,R(r.gave),R(r.paid),R(r.share),(r.net>=0?"+":"-")+R(Math.abs(r.net))]}));
+  tbl("Expenses",[{t:"When",x:14,m:20},{t:"For",x:50,m:32},{t:"Paid by",x:114,m:18},{t:"Amount",x:196,r:1}],
+    S.exp.slice().sort(function(a,b){return a.ts-b.ts}).map(function(x){return [dtxt(x.ts),x.what||"Expense",byName(x.by),R(x.amt)]}));
+  tbl("Money given",[{t:"When",x:14,m:20},{t:"Given by",x:50,m:22},{t:"Note",x:96,m:34},{t:"Amount",x:196,r:1}],
+    S.inn.slice().sort(function(a,b){return a.ts-b.ts}).map(function(x){return [dtxt(x.ts),x.by,x.what||"",R(x.amt)]}));
+  try{
+    var blob=d.output("blob");if(dl){await dl.save({filename:"trip-summary.pdf",data:blob});}else{var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download="trip-summary.pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);}
+    msg.textContent="PDF saved.";
+  }catch(e){
+    msg.textContent=(e&&e.code==="declined")?"Not saved. Tap Download PDF to try again.":"Couldn’t save the PDF here. Try again, or use your browser’s Print → Save as PDF.";
+  }
+}
+render();
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
